@@ -293,13 +293,16 @@ for (const [k, v] of Object.entries(IMAGES)) IMAGE_URI[k] = "data:image/svg+xml;
 // The student's code keeps the real-world path; only the preview copy points at the built-in picture.
 const withImages = code => code.replace(/(?:\.\/)?images\/(sun|mountains|flower)\.svg/g, (m, n) => IMAGE_URI[n]);
 
-/* ---------- Console bridge injected into every preview ----------
+/* ---------- Console bridge + in-page link fix, injected into every preview ----------
    Added on the first line (after any doctype) with no newline, so error line numbers still match the editor. */
 const CONSOLE_SHIM = "<scr" + "ipt>(function(){" +
   "function send(t,x,l){try{parent.postMessage({__webCourse:1,type:t,text:String(x),line:l||0},'*')}catch(e){}}" +
   "function fmt(a){return Array.prototype.map.call(a,function(v){if(typeof v==='string')return v;try{return JSON.stringify(v)}catch(e){return String(v)}}).join(' ')}" +
   "['log','info','warn','error'].forEach(function(k){var o=console[k];console[k]=function(){send(k==='info'?'log':k,fmt(arguments));return o.apply(console,arguments)}});" +
   "window.addEventListener('error',function(e){send('error',e.message,e.lineno)});" +
+  // In-page links: a srcdoc page borrows the course page's address, so "#contact" would load the
+  // whole course into the preview. Scroll to the target inside the student's page instead.
+  "document.addEventListener('click',function(e){if(e.defaultPrevented||e.button!==0||e.metaKey||e.ctrlKey||e.shiftKey||e.altKey)return;var a=e.target&&e.target.closest?e.target.closest('a[href^=\"#\"]'):null;if(!a)return;e.preventDefault();var id=a.getAttribute('href').slice(1);try{id=decodeURIComponent(id)}catch(x){}var t=id?(document.getElementById(id)||document.getElementsByName(id)[0]):null;if(t)t.scrollIntoView({behavior:'smooth',block:'start'});else if(!id||id.toLowerCase()==='top')window.scrollTo({top:0,behavior:'smooth'});});" +
   "})();</scr" + "ipt>";
 function buildPreview(code) {
   const c = withImages(code);
