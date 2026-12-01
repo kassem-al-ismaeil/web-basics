@@ -145,6 +145,18 @@
   .image-list img { width: 78px; height: 58px; object-fit: contain; background: #fff; border: 1px solid var(--border); border-radius: 10px; padding: 5px; }
   .image-list a:hover img { border-color: var(--accent); }
 
+  /* ---------- Student name + hand in ---------- */
+  .ide-btn.handin { background: #1f6feb; border-color: #388bfd; color: #fff; font-weight: 650; }
+  .ide-btn.handin:hover { background: #388bfd; }
+  .handin-panel { background: var(--surface); border: 1px solid var(--border); border-radius: 12px; padding: 12px 14px; margin: 0 0 14px; }
+  .handin-panel p { margin: 0 0 10px; }
+  .field-row { display: flex; flex-wrap: wrap; gap: 12px; align-items: flex-end; }
+  .field { display: flex; flex-direction: column; gap: 4px; font-size: .85rem; font-weight: 650; min-width: 0; }
+  .field .opt { font-weight: 400; color: var(--muted); }
+  .field input { font: 15px/1.3 system-ui, sans-serif; padding: 8px 10px; border: 1px solid var(--border); border-radius: 8px; background: var(--surface); color: var(--text); width: 220px; max-width: 100%; }
+  .field input[aria-invalid="true"] { border-color: var(--bad); }
+  .saved-note { font-size: .85rem; color: var(--good); min-height: 1.2em; margin: 8px 0 0; }
+
   /* ---------- Project starting templates ---------- */
   .tpl-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(190px, 1fr)); gap: 12px; }
   .tpl { text-align: left; display: flex; flex-direction: column; gap: 6px; padding: 14px 16px; border: 1px solid var(--border); border-radius: 12px;
@@ -572,6 +584,14 @@ function renderStart(main) {
   hero.append(grid);
   main.append(hero);
 
+  const you = el("section", { class: "card" });
+  you.append(el("h2", { class: "card-title" }, `<span class="icon" aria-hidden="true">🙋</span>About you`));
+  you.append(el("p", { style: { margin: "0 0 12px" } }, "Your name goes on the work you hand in, so your teacher knows it's yours. It is saved in this browser only."));
+  const note = el("p", { class: "saved-note", role: "status" });
+  const f = studentFields("student", () => { note.textContent = state.student && state.student.name ? `Saved. Your work will be handed in as ${state.student.name}.` : ""; });
+  you.append(f.row, note);
+  main.append(you);
+
   const gs = el("section", { class: "card intro" });
   gs.append(el("h2", { class: "card-title" }, `<span class="icon" aria-hidden="true">🚀</span>Get started`));
   gs.insertAdjacentHTML("beforeend", COURSE.getStarted);
@@ -586,7 +606,7 @@ function renderStart(main) {
     "<li>The preview looks like a browser. Switch between Desktop, Tablet, and Phone to test different screens.</li>" +
     "<li>The <strong>Console</strong> under the preview shows messages from your JavaScript and points to the line of any error.</li>" +
     "<li>The two projects have a requirements list that checks your code automatically as you work.</li>" +
-    "<li>Answer the quick check to complete a lesson. <strong>Download</strong> saves your code as <code>index.html</code>.</li>" +
+    "<li>Answer the quick check to complete a lesson. <strong>Hand in</strong> saves one file with your name on it to send to your teacher. <strong>Download</strong> saves just the file you are editing.</li>" +
     "<li><strong>Reset code</strong> puts the starter code back in that lesson's editor only, and <strong>Undo</strong> brings your code back.</li>" +
     "</ol>" +
     "<p>Your code and progress are saved in this browser only. Nothing is sent anywhere.</p>");
@@ -612,6 +632,50 @@ function splitInlineStyle(html) {
   const pad = Math.min(...lines.filter(l => l.trim()).map(l => l.match(/^ */)[0].length));
   const css = lines.map(l => l.slice(Math.min(pad, l.match(/^ */)[0].length))).join("\n");
   return { html: html.replace(m[0], m[1] + '<link rel="stylesheet" href="style.css">'), css };
+}
+
+/* Hand in: one self-contained file with the student's name, the page, its CSS and the built-in pictures. */
+const escAttr = s => String(s).replace(/[&<>"]/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]));
+function slug(s) {
+  return String(s).toLowerCase().normalize("NFKD").replace(/[\u0300-\u036f]/g, "").replace(/[^a-z0-9]+/g, "-").replace(/^-+|-+$/g, "").slice(0, 40) || "student";
+}
+function saveFile(name, content, type) {
+  const url = URL.createObjectURL(new Blob([content], { type }));
+  const a = el("a", { href: url, download: name });
+  document.body.append(a); a.click(); a.remove();
+  setTimeout(() => URL.revokeObjectURL(url), 2000);
+}
+function buildHandIn(L, html, css, student) {
+  const date = new Date().toLocaleDateString("en-GB", { day: "numeric", month: "long", year: "numeric" });
+  const who = student.name.trim() + (student.class && student.class.trim() ? ` (${student.class.trim()})` : "");
+  let page = css == null ? html : html.replace(CSS_LINK, () => "<style>\n" + css.replace(/<\/style/gi, "<\\/style") + "\n</style>");
+  page = withImages(page);
+  const banner = `<div style="font:14px/1.4 system-ui,sans-serif;background:#fff8d6;color:#3d3200;border-bottom:1px solid #e6d58a;padding:8px 14px">` +
+    `Handed in by <strong>${escAttr(who)}</strong> · Lesson ${L.num}: ${escAttr(L.title)} · ${escAttr(date)}</div>`;
+  page = /<body[^>]*>/i.test(page) ? page.replace(/<body[^>]*>/i, m => m + "\n" + banner) : banner + "\n" + page;
+  const note = `<!-- Handed in by ${who.replace(/-{2,}/g, "-").replace(/[<>]/g, "")} | Lesson ${L.num}: ${L.title} | ${date} -->`;
+  page = /^\s*<!doctype[^>]*>/i.test(page) ? page.replace(/^\s*<!doctype[^>]*>/i, m => m + "\n" + note) : note + "\n" + page;
+  return { name: `lesson-${L.num}-${slug(student.name)}.html`, content: page };
+}
+// Name and class fields; changes are saved straight away.
+function studentFields(idPrefix, onChange) {
+  const st = state.student || {};
+  const row = el("div", { class: "field-row" });
+  const name = el("input", { id: idPrefix + "-name", type: "text", autocomplete: "name", maxlength: "60" });
+  const cls = el("input", { id: idPrefix + "-class", type: "text", autocomplete: "off", maxlength: "30" });
+  name.value = st.name || ""; cls.value = st.class || "";
+  const f1 = el("label", { class: "field", for: idPrefix + "-name" }, "<span>Your name</span>"); f1.append(name);
+  const f2 = el("label", { class: "field", for: idPrefix + "-class" }, `<span>Class <span class="opt">(optional)</span></span>`); f2.append(cls);
+  row.append(f1, f2);
+  const save = () => {
+    const n = name.value.trim(), c = cls.value.trim();
+    if (n || c) state.student = { name: n, class: c }; else delete state.student;
+    name.removeAttribute("aria-invalid");
+    saveState();
+    if (onChange) onChange();
+  };
+  name.addEventListener("input", save); cls.addEventListener("input", save);
+  return { row, name, cls };
 }
 
 function lessonStarter(L) {
@@ -706,7 +770,8 @@ function renderLesson(main, L) {
   const resetBtn = el("button", { type: "button", class: "ide-btn", title: multi ? "Put the starter code back in both files" : "Put the starter code back in this editor only", onclick: () => replaceCode(starter, fromProject ? `Brought in your latest Lesson ${L.continues} page and the starter style.css` : multi ? "Starter code restored in both files" : "Starter code restored in this editor", multi ? L.starterCss : undefined) }, `<span aria-hidden="true">↺</span>Reset code`);
   const undoBtn = el("button", { type: "button", class: "ide-btn", hidden: true, title: "Bring back the code you had before" }, `<span aria-hidden="true">↶</span>Undo`);
   const dlBtn = el("button", { type: "button", class: "ide-btn", title: "Download the file you are looking at", onclick: download }, `<span aria-hidden="true">⤓</span>Download`);
-  toolbar.append(liveLabel, runBtn, resetBtn, undoBtn, dlBtn);
+  const handBtn = el("button", { type: "button", class: "ide-btn handin", title: "Save one file with your name to send to your teacher", onclick: () => handIn() }, `<span aria-hidden="true">📤</span>Hand in`);
+  toolbar.append(liveLabel, runBtn, resetBtn, undoBtn, dlBtn, handBtn);
   bar.append(toolbar);
 
   const codeEditor = el("div", { class: "code-editor" });
@@ -734,6 +799,18 @@ function renderLesson(main, L) {
   foot.append(status, pos);
   ide.append(bar, codeEditor, foot);
   ws.append(ide);
+  const handPanel = el("div", { class: "handin-panel", hidden: true, role: "group", "aria-label": "Hand in your work" });
+  handPanel.append(el("p", {}, "<strong>Add your name</strong> so your teacher knows whose work this is. You only need to do this once."));
+  const hf = studentFields("handin-" + L.num);
+  const goBtn = el("button", { type: "button", class: "btn btn-primary", onclick: () => {
+    if (!hf.name.value.trim()) { hf.name.setAttribute("aria-invalid", "true"); hf.name.focus(); return; }
+    handIn();
+  } }, "Save and hand in");
+  hf.row.append(goBtn);
+  const cancelBtn = el("button", { type: "button", class: "btn", onclick: () => { handPanel.hidden = true; handBtn.focus(); } }, "Cancel");
+  hf.row.append(cancelBtn);
+  handPanel.append(hf.row);
+  ws.append(handPanel);
 
   /* Browser preview */
   const browser = el("div", { class: "browser" });
@@ -921,6 +998,21 @@ function renderLesson(main, L) {
     status.textContent = "Your code is back";
     editor.focus();
   });
+  function handIn() {
+    const st = state.student || {};
+    if (!st.name) {
+      handPanel.hidden = false;
+      hf.name.value = st.name || ""; hf.cls.value = st.class || "";
+      hf.name.focus();
+      status.textContent = "Add your name to hand in";
+      return;
+    }
+    persist();
+    const file = buildHandIn(L, getHtml(), getCss(), st);
+    saveFile(file.name, file.content, "text/html");
+    handPanel.hidden = true;
+    status.textContent = `Saved ${file.name}. Send this one file to your teacher.`;
+  }
   function download() {
     const name = activeFile === "css" ? "style.css" : "index.html";
     const url = URL.createObjectURL(new Blob([editor.value], { type: activeFile === "css" ? "text/css" : "text/html" }));
