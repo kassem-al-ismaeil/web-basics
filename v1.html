@@ -1,0 +1,661 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Build Your First Website</title>
+<style>
+  :root {
+    --bg: #f6f7fb;
+    --surface: #ffffff;
+    --surface-2: #eef2f8;
+    --text: #172236;
+    --muted: #55627a;
+    --border: #d7deea;
+    --accent: #2459d3;
+    --accent-text: #ffffff;
+    --accent-soft: #e5edff;
+    --good: #137a4b;
+    --good-soft: #e3f5ec;
+    --bad: #b4372c;
+    --bad-soft: #fcebe9;
+    --code-bg: #0f1b2d;
+    --code-text: #e6edf7;
+    --shadow: 0 1px 2px rgba(16, 24, 40, .06), 0 2px 8px rgba(16, 24, 40, .05);
+    --radius: 12px;
+    --mono: ui-monospace, "SFMono-Regular", Menlo, Consolas, "Liberation Mono", monospace;
+    color-scheme: light;
+  }
+  @media (prefers-color-scheme: dark) {
+    :root:not([data-theme="light"]) {
+      --bg: #0e1420; --surface: #161e2d; --surface-2: #1d2738; --text: #e7ecf5; --muted: #a2afc4;
+      --border: #2b3850; --accent: #7aa2ff; --accent-text: #0b1324; --accent-soft: #22325a;
+      --good: #5fd39b; --good-soft: #143326; --bad: #ff8f84; --bad-soft: #3a1c1a;
+      --code-bg: #0a0f19; --code-text: #e6edf7; --shadow: none; color-scheme: dark;
+    }
+  }
+  :root[data-theme="dark"] {
+    --bg: #0e1420; --surface: #161e2d; --surface-2: #1d2738; --text: #e7ecf5; --muted: #a2afc4;
+    --border: #2b3850; --accent: #7aa2ff; --accent-text: #0b1324; --accent-soft: #22325a;
+    --good: #5fd39b; --good-soft: #143326; --bad: #ff8f84; --bad-soft: #3a1c1a;
+    --code-bg: #0a0f19; --code-text: #e6edf7; --shadow: none; color-scheme: dark;
+  }
+
+  * { box-sizing: border-box; }
+  html { -webkit-text-size-adjust: 100%; }
+  body {
+    margin: 0; background: var(--bg); color: var(--text);
+    font: 17px/1.6 system-ui, -apple-system, "Segoe UI", Roboto, Arial, sans-serif;
+  }
+  code { font-family: var(--mono); font-size: .88em; background: var(--surface-2); padding: .1em .35em; border-radius: 5px; overflow-wrap: anywhere; }
+  button { font: inherit; }
+  :focus-visible { outline: 3px solid var(--accent); outline-offset: 2px; }
+  .visually-hidden { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
+
+  /* ---------- Course header ---------- */
+  .topbar {
+    position: sticky; top: 0; z-index: 5; background: var(--surface); border-bottom: 1px solid var(--border);
+    display: flex; align-items: center; gap: 16px; padding: 10px 20px; flex-wrap: wrap;
+  }
+  .brand { font-weight: 700; font-size: 1.05rem; margin-right: auto; }
+  .progress-wrap { display: flex; align-items: center; gap: 10px; font-size: .9rem; color: var(--muted); }
+  .progress-bar { width: 140px; height: 8px; border-radius: 99px; background: var(--surface-2); overflow: hidden; }
+  .progress-bar span { display: block; height: 100%; width: 0; background: var(--good); transition: width .3s; }
+  .btn {
+    border: 1px solid var(--border); background: var(--surface); color: var(--text);
+    padding: 7px 14px; border-radius: 8px; cursor: pointer; font-size: .92rem; line-height: 1.3;
+  }
+  .btn:hover { background: var(--surface-2); }
+  .btn-primary { background: var(--accent); color: var(--accent-text); border-color: var(--accent); font-weight: 600; }
+  .btn-primary:hover { background: var(--accent); filter: brightness(1.08); }
+  .btn-danger { background: var(--bad); border-color: var(--bad); color: #fff; font-weight: 650; }
+  .btn-danger:hover { background: var(--bad); filter: brightness(1.08); }
+  .confirm-row { display: flex; flex-wrap: wrap; gap: 10px; align-items: center; }
+  .btn-quiet { border-color: transparent; background: transparent; color: var(--muted); }
+  .btn[disabled] { opacity: .45; cursor: default; }
+
+  /* ---------- Layout ---------- */
+  .layout { display: grid; grid-template-columns: 260px minmax(0, 1fr); gap: 28px; max-width: 1240px; margin: 0 auto; padding: 24px 20px 64px; }
+  .lesson-nav { position: sticky; top: 76px; align-self: start; max-height: calc(100vh - 96px); overflow-y: auto; padding-right: 4px; }
+  .nav-details > summary {
+    cursor: pointer; list-style: none; display: flex; align-items: center; justify-content: space-between; gap: 10px;
+    background: var(--surface); border: 1px solid var(--border); border-radius: 10px; padding: 10px 14px; font-weight: 600;
+  }
+  .nav-details > summary::-webkit-details-marker { display: none; }
+  .nav-details > summary::after { content: "▾"; color: var(--muted); }
+  .nav-details[open] > summary::after { content: "▴"; }
+  .nav-details > summary .muted { font-weight: 400; color: var(--muted); font-size: .88rem; }
+  .part-head { display: flex; justify-content: space-between; align-items: baseline; gap: 8px; margin: 18px 10px 6px; }
+  .part-head:first-child { margin-top: 6px; }
+  .part-head h2 { font-size: .78rem; text-transform: uppercase; letter-spacing: .08em; color: var(--muted); margin: 0; }
+  .part-head span { font-size: .78rem; color: var(--muted); }
+  .lesson-nav ol { list-style: none; margin: 0; padding: 0; display: grid; gap: 2px; }
+  .lesson-link {
+    width: 100%; display: flex; align-items: center; gap: 10px; text-align: left; cursor: pointer;
+    border: 0; background: transparent; color: var(--text); padding: 8px 10px; border-radius: 8px; font-size: .93rem; line-height: 1.3;
+  }
+  .lesson-link:hover { background: var(--surface-2); }
+  .lesson-link[aria-current="page"] { background: var(--accent-soft); font-weight: 600; }
+  .lesson-badge {
+    flex: none; width: 26px; height: 26px; border-radius: 50%; display: grid; place-items: center;
+    font-size: .8rem; font-weight: 700; border: 2px solid var(--border); color: var(--muted); background: var(--surface);
+  }
+  .lesson-link[aria-current="page"] .lesson-badge { border-color: var(--accent); color: var(--accent); }
+  .lesson-link.done .lesson-badge { background: var(--good); border-color: var(--good); color: var(--surface); }
+  .storage-note { font-size: .82rem; color: var(--muted); margin: 14px 10px 0; }
+
+  /* ---------- Lesson content ---------- */
+  main { min-width: 0; }
+  .card { background: var(--surface); border: 1px solid var(--border); border-radius: var(--radius); box-shadow: var(--shadow); padding: 22px 24px; margin-bottom: 20px; }
+  .eyebrow { font-size: .8rem; font-weight: 700; letter-spacing: .08em; text-transform: uppercase; color: var(--accent); margin: 0; }
+  h1.lesson-title { font-size: 1.9rem; line-height: 1.2; margin: 4px 0 14px; }
+  h1.lesson-title:focus { outline: none; }
+  h2.card-title { font-size: 1.15rem; margin: 0 0 10px; display: flex; align-items: center; gap: 8px; }
+  .goal { background: var(--accent-soft); border-radius: 10px; padding: 12px 16px; margin: 0 0 14px; }
+  .goal strong { color: var(--accent); }
+  .part-banner { border-left: 4px solid var(--accent); }
+  .part-banner p:last-child { margin-bottom: 0; }
+  .parts-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 14px; }
+  .part-card { border: 1px solid var(--border); border-radius: 10px; padding: 16px; background: var(--surface); display: flex; flex-direction: column; gap: 8px; }
+  .part-card h3 { margin: 0; font-size: 1.05rem; }
+  .part-card p { margin: 0; color: var(--muted); font-size: .93rem; }
+  .part-card .btn { align-self: flex-start; margin-top: auto; }
+  .image-list { display: flex; gap: 12px; flex-wrap: wrap; margin: 4px 0 12px; padding: 0; list-style: none; }
+  .image-list li { display: flex; flex-direction: column; align-items: center; gap: 4px; font-size: .82rem; }
+  .image-list img { width: 72px; height: 54px; object-fit: contain; background: #fff; border: 1px solid var(--border); border-radius: 8px; padding: 4px; }
+  .intro p { margin: 0 0 12px; }
+  .intro ol, .intro ul { margin: 0 0 4px; padding-left: 22px; }
+  .intro li { margin-bottom: 4px; }
+
+  /* ---------- Workspace ---------- */
+  .workspace { display: grid; grid-template-columns: minmax(0, 1fr); gap: 18px; }
+  .pane { display: flex; flex-direction: column; min-width: 0; }
+  .pane-head { display: flex; align-items: center; justify-content: space-between; gap: 8px; margin-bottom: 8px; flex-wrap: wrap; }
+  .pane-head h3 { font-size: .95rem; margin: 0; }
+  .toolbar { display: flex; gap: 8px; flex-wrap: wrap; margin-top: 10px; align-items: center; }
+  .status { font-size: .85rem; color: var(--muted); }
+  textarea.editor {
+    width: 100%; min-height: 260px; flex: 1; resize: vertical; tab-size: 2;
+    font: 14px/1.55 var(--mono); color: var(--code-text); background: var(--code-bg);
+    border: 1px solid var(--border); border-radius: 10px; padding: 14px; white-space: pre; overflow: auto;
+  }
+  .preview-frame-wrap { flex: 1; display: flex; justify-content: center; background: var(--surface-2); border: 1px solid var(--border); border-radius: 10px; padding: 8px; min-height: 340px; }
+  iframe.preview { width: 100%; height: 100%; min-height: 322px; border: 0; border-radius: 6px; background: #fff; transition: width .2s; }
+  .preview-frame-wrap.narrow iframe.preview { width: 360px; max-width: 100%; }
+  .seg { display: inline-flex; border: 1px solid var(--border); border-radius: 8px; overflow: hidden; }
+  .seg button { border: 0; background: var(--surface); color: var(--muted); padding: 4px 10px; font-size: .82rem; cursor: pointer; }
+  .seg button[aria-pressed="true"] { background: var(--accent-soft); color: var(--text); font-weight: 600; }
+  .kbd-tip { font-size: .8rem; color: var(--muted); margin: 8px 0 0; }
+  .doc-title { font-size: .85rem; color: var(--muted); margin: -2px 0 8px; overflow-wrap: anywhere; }
+  .doc-title strong { color: var(--text); font-weight: 600; }
+
+  /* ---------- Challenge & quiz ---------- */
+  details.hint { margin-top: 12px; border: 1px dashed var(--border); border-radius: 10px; padding: 10px 14px; }
+  details.hint summary { cursor: pointer; font-weight: 600; color: var(--accent); }
+  details.hint p { margin: 8px 0 0; }
+  fieldset.quiz { border: 0; margin: 0; padding: 0; }
+  fieldset.quiz legend { font-weight: 600; margin-bottom: 10px; padding: 0; }
+  .option {
+    display: flex; align-items: center; gap: 12px; padding: 11px 14px; margin-bottom: 8px; cursor: pointer;
+    border: 1px solid var(--border); border-radius: 10px; background: var(--surface);
+  }
+  .option:hover { background: var(--surface-2); }
+  .option input { width: 18px; height: 18px; accent-color: var(--accent); margin: 0; flex: none; }
+  .option.correct { border-color: var(--good); background: var(--good-soft); }
+  .option.wrong { border-color: var(--bad); background: var(--bad-soft); }
+  .feedback { border-radius: 10px; padding: 12px 16px; margin-top: 6px; }
+  .feedback.good { background: var(--good-soft); color: var(--text); border-left: 4px solid var(--good); }
+  .feedback.bad { background: var(--bad-soft); color: var(--text); border-left: 4px solid var(--bad); }
+  .feedback p { margin: 0 0 6px; }
+  pre.solution { background: var(--code-bg); color: var(--code-text); border-radius: 10px; padding: 14px; overflow: auto; font: 13.5px/1.55 var(--mono); margin: 10px 0; }
+
+  .checklist { list-style: none; padding: 0; margin: 0; }
+  .checklist label { display: flex; gap: 12px; align-items: flex-start; padding: 8px 0; cursor: pointer; }
+  .checklist input { width: 18px; height: 18px; margin-top: 4px; accent-color: var(--good); flex: none; }
+
+  .pager { display: flex; justify-content: space-between; gap: 12px; flex-wrap: wrap; }
+  .pager .btn { padding: 10px 16px; }
+
+  /* ---------- Responsive ---------- */
+  @media (min-width: 821px) {
+    .nav-details > summary { display: none; }
+  }
+  @media (max-width: 820px) {
+    .layout { grid-template-columns: minmax(0, 1fr); padding: 16px 16px 48px; gap: 16px; }
+    .lesson-nav { position: static; max-height: none; overflow: visible; padding-right: 0; }
+    .lesson-nav ol { grid-template-columns: repeat(auto-fill, minmax(150px, 1fr)); }
+    .lesson-link .lesson-name { font-size: .85rem; }
+    .topbar { padding: 10px 16px; position: static; }
+    .card { padding: 18px 16px; }
+    h1.lesson-title { font-size: 1.5rem; }
+    .progress-bar { width: 90px; }
+  }
+</style>
+</head>
+<body>
+<header class="topbar">
+  <div class="brand" id="brand"></div>
+  <div class="progress-wrap" aria-live="polite">
+    <div class="progress-bar" aria-hidden="true"><span id="progress-fill"></span></div>
+    <span id="progress-text"></span>
+  </div>
+</header>
+
+<div class="layout">
+  <nav class="lesson-nav" aria-label="Course lessons">
+    <details class="nav-details" id="nav-details" open>
+      <summary><span>Course lessons <span class="muted" id="nav-current"></span></span></summary>
+      <div id="lesson-list"></div>
+    </details>
+    <p class="storage-note" id="storage-note" hidden>Your browser is blocking storage, so progress and code will not be saved after you close this page.</p>
+  </nav>
+  <main id="lesson" tabindex="-1"></main>
+</div>
+
+<script>
+"use strict";
+const COURSE = {"title": "Build Your First Website", "subtitle": "A hands-on HTML, CSS, and JavaScript course for secondary-school students with no coding experience. You start with ten lessons on HTML basics, then learn to style your pages with CSS, and finish with a first taste of JavaScript: making a button work.", "getStarted": "<p>Use a plain-text editor and a browser. Create a folder for your work and save your first exercise as <code>index.html<\/code>. Open the file in your browser. After every change, save the file and refresh the browser. Keep a separate copy of each exercise so you can revisit it. From Lesson 9 onwards, the starter code is a complete HTML document you can save directly as <code>index.html<\/code>.<\/p><p>For each lesson, read the example, try the challenge, then answer the quick check before revealing the answer.<\/p>", "parts": [{"label": "Part 1", "title": "HTML basics", "intro": "<p>HTML is the skeleton of every web page: it says what is on the page and how the content is organised. In these ten lessons you will learn the most useful HTML elements one at a time, then combine them into your own \"About me\" page.<\/p>", "lessons": [1, 2, 3, 4, 5, 6, 7, 8, 9, 10]}, {"label": "Part 2", "title": "CSS styling", "intro": "<p>CSS controls how a page looks: colours, fonts, spacing, and layout. In these five lessons you will learn how CSS rules work, then use them to style your \"About me\" page.<\/p>", "lessons": [11, 12, 13, 14, 15]}, {"label": "Part 3", "title": "JavaScript first taste", "intro": "<p>JavaScript makes a page respond when people use it. This part has one short lesson for now: making a button work. More JavaScript lessons will follow later.<\/p>", "lessons": [16]}], "lessons": [{"num": 1, "part": 0, "title": "How websites work", "goal": "Understand the three building blocks of a website and open a page in your browser.", "intro": "<p>A website is made from files that a browser reads. HTML gives the page its content and structure. CSS controls its appearance. JavaScript adds actions and responses. For this course, you can edit the code below and press Run to see your changes.<\/p><ol><li>HTML describes what is on the page.<\/li><li>CSS describes how it looks.<\/li><li>JavaScript describes what happens when someone interacts with it.<\/li><\/ol>", "starter": "<h1>Hello, web!<\/h1>\n<p>This page is made with HTML.<\/p>", "challenge": "Change the heading to introduce yourself. Add one sentence about something you enjoy.", "hint": "<p>Change the words between <code>&lt;h1&gt;<\/code> and <code>&lt;/h1&gt;<\/code>. Add another paragraph using <code>&lt;p&gt;<\/code> and <code>&lt;/p&gt;<\/code>.<\/p>", "checklist": [], "question": "Which language gives a webpage its content and structure?", "options": ["HTML", "CSS", "JavaScript"], "correct": 0, "explanation": "HTML describes the content and structure of a webpage.", "solution": "<h1>Hello, I’m Alex!<\/h1>\n<p>I enjoy drawing and playing football.<\/p>"}, {"num": 2, "part": 0, "title": "Headings and paragraphs", "goal": "Use headings to give a page a clear outline, and paragraphs to hold text.", "intro": "<p>HTML is written with elements. Most elements have an opening tag, such as <code>&lt;p&gt;<\/code>, and a closing tag with a slash, such as <code>&lt;/p&gt;<\/code>. The content goes between them. HTML has six heading levels, from <code>&lt;h1&gt;<\/code> (the most important) to <code>&lt;h6&gt;<\/code>. Inside a paragraph, <code>&lt;strong&gt;<\/code> marks important words (shown in bold) and <code>&lt;em&gt;<\/code> adds emphasis (shown in italics).<\/p><ol><li>Use one <code>&lt;h1&gt;<\/code> for the main title of the page.<\/li><li>Use <code>&lt;h2&gt;<\/code> for sections and <code>&lt;h3&gt;<\/code> for parts of a section, without skipping levels.<\/li><li>Wrap each block of text in <code>&lt;p&gt;<\/code> and <code>&lt;/p&gt;<\/code>.<\/li><\/ol>", "starter": "<h1>My favourite animal<\/h1>\n<p>My favourite animal is the <strong>red panda<\/strong>.<\/p>\n<h2>Where it lives<\/h2>\n<p>Red pandas live in the mountain forests of Asia.<\/p>", "challenge": "Add a second section called \"What it eats\" with its own paragraph. Use <code>&lt;em&gt;<\/code> to emphasise one word.", "hint": "<p>Copy the <code>&lt;h2&gt;<\/code> and <code>&lt;p&gt;<\/code> pair, then change the words. Put <code>&lt;em&gt;<\/code> and <code>&lt;/em&gt;<\/code> around the word you want to emphasise.<\/p>", "checklist": [], "question": "How many <code>&lt;h1&gt;<\/code> headings should a page usually have?", "options": ["As many as you like", "One", "None — use <code>&lt;h2&gt;<\/code> instead"], "correct": 1, "explanation": "The <code>&lt;h1&gt;<\/code> is the main title of the page, so a page usually has just one.", "solution": "<h1>My favourite animal<\/h1>\n<p>My favourite animal is the <strong>red panda<\/strong>.<\/p>\n<h2>Where it lives<\/h2>\n<p>Red pandas live in the mountain forests of Asia.<\/p>\n<h2>What it eats<\/h2>\n<p>Red pandas eat mostly <em>bamboo<\/em>, plus fruit and eggs.<\/p>"}, {"num": 3, "part": 0, "title": "Lists", "goal": "Make bullet lists and numbered lists, and put one list inside another.", "intro": "<p>Use <code>&lt;ul&gt;<\/code> (an unordered list) when the order does not matter, such as a shopping list. The browser shows bullets. Use <code>&lt;ol&gt;<\/code> (an ordered list) when the order matters, such as the steps of a recipe. The browser numbers the items for you. In both kinds of list, each item goes inside <code>&lt;li&gt;<\/code> and <code>&lt;/li&gt;<\/code>.<\/p><ol><li><code>&lt;ul&gt;<\/code> makes a bullet list.<\/li><li><code>&lt;ol&gt;<\/code> makes a numbered list.<\/li><li>To nest a list, put a whole new list inside an <code>&lt;li&gt;<\/code>.<\/li><\/ol>", "starter": "<h1>Making a sandwich<\/h1>\n<h2>You will need<\/h2>\n<ul>\n  <li>Bread<\/li>\n  <li>Cheese<\/li>\n<\/ul>\n<h2>Steps<\/h2>\n<ol>\n  <li>Take two slices of bread.<\/li>\n  <li>Add the cheese.<\/li>\n<\/ol>", "challenge": "Add two more ingredients and a third step. Then add a list of two kinds of cheese inside the \"Cheese\" item.", "hint": "<p>The nested <code>&lt;ul&gt;<\/code> goes inside the Cheese item: after the word Cheese and before its <code>&lt;/li&gt;<\/code>.<\/p>", "checklist": [], "question": "Which list is best for the steps of a recipe?", "options": ["<code>&lt;ul&gt;<\/code>", "<code>&lt;ol&gt;<\/code>", "<code>&lt;li&gt;<\/code>"], "correct": 1, "explanation": "Steps happen in order, so an ordered list numbers them for you.", "solution": "<h1>Making a sandwich<\/h1>\n<h2>You will need<\/h2>\n<ul>\n  <li>Bread<\/li>\n  <li>Cheese\n    <ul>\n      <li>Cheddar<\/li>\n      <li>Mozzarella<\/li>\n    <\/ul>\n  <\/li>\n  <li>Tomato<\/li>\n  <li>Butter<\/li>\n<\/ul>\n<h2>Steps<\/h2>\n<ol>\n  <li>Take two slices of bread.<\/li>\n  <li>Spread butter on each slice.<\/li>\n  <li>Add the cheese and tomato, then close the sandwich.<\/li>\n<\/ol>"}, {"num": 4, "part": 0, "title": "Links", "goal": "Link to other websites and to other parts of the same page.", "intro": "<p>Links use the <code>&lt;a&gt;<\/code> element. Its <code>href<\/code> attribute says where the link goes. An attribute is extra information written inside an opening tag, like <code>name=&quot;value&quot;<\/code>. Adding <code>target=&quot;_blank&quot;<\/code> opens the link in a new tab. A link to <code>#contact<\/code> jumps to the element that has <code>id=&quot;contact&quot;<\/code> on the same page. If a link opens another page inside the preview, press Run to come back.<\/p><ol><li><code>&lt;a href=&quot;https://…&quot;&gt;link text&lt;/a&gt;<\/code> links to another website.<\/li><li>Add <code>target=&quot;_blank&quot;<\/code> to open the link in a new tab.<\/li><li>Give an element an <code>id<\/code>, then link to it with <code>href=&quot;#id&quot;<\/code>.<\/li><\/ol>", "starter": "<h1>Useful links<\/h1>\n<p><a href=\"https://developer.mozilla.org/en-US/docs/Web/HTML\" target=\"_blank\">Learn more about HTML<\/a><\/p>\n<p><a href=\"#contact\">Jump to the contact section<\/a><\/p>\n<h2>About<\/h2>\n<p>This page collects links I find useful.<\/p>\n<h2 id=\"contact\">Contact<\/h2>\n<p>Ask your teacher how to contact the coding club.<\/p>", "challenge": "Add a link to a website you like that opens in a new tab. Then add a \"Back to top\" link at the bottom that jumps to the main heading.", "hint": "<p>Give the <code>&lt;h1&gt;<\/code> an id, such as <code>&lt;h1 id=&quot;top&quot;&gt;<\/code>, then add <code>&lt;a href=&quot;#top&quot;&gt;Back to top&lt;/a&gt;<\/code> at the bottom.<\/p>", "checklist": [], "question": "Which attribute tells a link where to go?", "options": ["<code>src<\/code>", "<code>alt<\/code>", "<code>href<\/code>"], "correct": 2, "explanation": "The <code>href<\/code> attribute holds the address the link goes to.", "solution": "<h1 id=\"top\">Useful links<\/h1>\n<p><a href=\"https://developer.mozilla.org/en-US/docs/Web/HTML\" target=\"_blank\">Learn more about HTML<\/a><\/p>\n<p><a href=\"https://www.wikipedia.org\" target=\"_blank\">Look things up on Wikipedia<\/a><\/p>\n<p><a href=\"#contact\">Jump to the contact section<\/a><\/p>\n<h2>About<\/h2>\n<p>This page collects links I find useful.<\/p>\n<h2 id=\"contact\">Contact<\/h2>\n<p>Ask your teacher how to contact the coding club.<\/p>\n<p><a href=\"#top\">Back to top<\/a><\/p>"}, {"num": 5, "part": 0, "title": "Images", "goal": "Add images with <code>&lt;img&gt;<\/code> and describe them with alt text.", "intro": "<p>The <code>&lt;img&gt;<\/code> element places an image on the page. It has no closing tag. The <code>src<\/code> attribute says which image file to show. The <code>alt<\/code> attribute describes the image for people who cannot see it: screen readers read it aloud, and it appears if the image fails to load. In this course you can use three built-in pictures: <code>images/sun.svg<\/code>, <code>images/mountains.svg<\/code>, and <code>images/flower.svg<\/code>. On your own computer, put your image files in an <code>images<\/code> folder next to <code>index.html<\/code>.<\/p><ol><li><code>src<\/code> says which image file to show.<\/li><li><code>alt<\/code> gives a short description of what the image shows.<\/li><li><code>width<\/code> sets the width in pixels; the height adjusts to match.<\/li><\/ol>", "starter": "<h1>A sunny day<\/h1>\n<img src=\"images/sun.svg\" alt=\"A bright yellow sun\" width=\"150\">\n<p>The sun is shining today.<\/p>", "challenge": "Add the mountains picture below the paragraph, with helpful alt text. Then change one <code>src<\/code> to a file that does not exist, such as <code>images/moon.svg<\/code>, and see what appears.", "hint": "<p>Copy the <code>&lt;img&gt;<\/code> line and change its <code>src<\/code> and <code>alt<\/code>. When an image cannot load, the browser shows its alt text instead.<\/p>", "checklist": [], "question": "Why should every image have <code>alt<\/code> text?", "options": ["It makes the image load faster", "It describes the image for people who cannot see it", "It sets the size of the image"], "correct": 1, "explanation": "Screen readers read the alt text aloud, and it appears if the image fails to load.", "solution": "<h1>A sunny day<\/h1>\n<img src=\"images/sun.svg\" alt=\"A bright yellow sun\" width=\"150\">\n<p>The sun is shining today.<\/p>\n<img src=\"images/mountains.svg\" alt=\"Green mountains with snowy peaks under a blue sky\" width=\"300\">"}, {"num": 6, "part": 0, "title": "Tables", "goal": "Show information in rows and columns with a table.", "intro": "<p>Tables are for information that belongs in a grid, such as a timetable. <code>&lt;table&gt;<\/code> wraps the whole table. Each row is a <code>&lt;tr&gt;<\/code> (table row). Inside a row, <code>&lt;th&gt;<\/code> makes a heading cell and <code>&lt;td&gt;<\/code> makes a normal data cell. For now, the <code>border=&quot;1&quot;<\/code> attribute draws simple lines; later you will style tables with CSS.<\/p><ol><li>Each row of the table is a <code>&lt;tr&gt;<\/code>.<\/li><li>Use <code>&lt;th&gt;<\/code> for heading cells and <code>&lt;td&gt;<\/code> for data cells.<\/li><li>Give every row the same number of cells.<\/li><\/ol>", "starter": "<h1>My week<\/h1>\n<table border=\"1\">\n  <tr>\n    <th>Day<\/th>\n    <th>Activity<\/th>\n  <\/tr>\n  <tr>\n    <td>Monday<\/td>\n    <td>Football<\/td>\n  <\/tr>\n  <tr>\n    <td>Tuesday<\/td>\n    <td>Art club<\/td>\n  <\/tr>\n<\/table>", "challenge": "Add rows for Wednesday and Thursday. Then add a third column called \"Time\".", "hint": "<p>A new column needs one new cell in every row: a <code>&lt;th&gt;<\/code> in the first row and a <code>&lt;td&gt;<\/code> in each of the others.<\/p>", "checklist": [], "question": "What does <code>&lt;tr&gt;<\/code> stand for?", "options": ["Text right", "Table title", "Table row"], "correct": 2, "explanation": "Each <code>&lt;tr&gt;<\/code> is one row of the table, holding <code>&lt;th&gt;<\/code> or <code>&lt;td&gt;<\/code> cells.", "solution": "<h1>My week<\/h1>\n<table border=\"1\">\n  <tr>\n    <th>Day<\/th>\n    <th>Activity<\/th>\n    <th>Time<\/th>\n  <\/tr>\n  <tr>\n    <td>Monday<\/td>\n    <td>Football<\/td>\n    <td>4 pm<\/td>\n  <\/tr>\n  <tr>\n    <td>Tuesday<\/td>\n    <td>Art club<\/td>\n    <td>3:30 pm<\/td>\n  <\/tr>\n  <tr>\n    <td>Wednesday<\/td>\n    <td>Swimming<\/td>\n    <td>5 pm<\/td>\n  <\/tr>\n  <tr>\n    <td>Thursday<\/td>\n    <td>Coding club<\/td>\n    <td>3:30 pm<\/td>\n  <\/tr>\n<\/table>"}, {"num": 7, "part": 0, "title": "Organise the page", "goal": "Group page content into meaningful areas so it is easier to understand and maintain.", "intro": "<p>A page can contain many elements. Semantic elements describe the role of each area. The <code>&lt;header&gt;<\/code> often contains the page title, <code>&lt;nav&gt;<\/code> contains navigation links, <code>&lt;main&gt;<\/code> holds the main content, <code>&lt;section&gt;<\/code> groups a topic, and <code>&lt;footer&gt;<\/code> holds closing information. They do not change how the page looks yet, but they make it clearer for people, screen readers, and search engines.<\/p><ol><li>Put one main <code>&lt;h1&gt;<\/code> in the header.<\/li><li>Place the central information inside <code>&lt;main&gt;<\/code>.<\/li><li>Use a <code>&lt;section&gt;<\/code> for each related topic and a <code>&lt;footer&gt;<\/code> for a closing note.<\/li><\/ol>", "starter": "<header>\n  <h1>My Club<\/h1>\n<\/header>\n<main>\n  <section>\n    <h2>About<\/h2>\n    <p>We meet every week.<\/p>\n  <\/section>\n<\/main>\n<footer>See you soon!<\/footer>", "challenge": "Arrange the title, two content sections, and a closing note using header, main, section, and footer.", "hint": "<p>Add another <code>&lt;section&gt;<\/code> inside <code>&lt;main&gt;<\/code>, after the About section. Give it an <code>&lt;h2&gt;<\/code> and a paragraph.<\/p>", "checklist": [], "question": "Where should the main content of a page usually go?", "options": ["<code>&lt;footer&gt;<\/code>", "<code>&lt;main&gt;<\/code>", "<code>&lt;title&gt;<\/code>"], "correct": 1, "explanation": "The <code>&lt;main&gt;<\/code> element identifies the central content of the page.", "solution": "<header>\n  <h1>My Club<\/h1>\n<\/header>\n<main>\n  <section>\n    <h2>About<\/h2>\n    <p>We meet every week.<\/p>\n  <\/section>\n  <section>\n    <h2>Activities<\/h2>\n    <p>We play games and make projects.<\/p>\n  <\/section>\n<\/main>\n<footer>See you soon!<\/footer>"}, {"num": 8, "part": 0, "title": "Forms", "goal": "Build a simple form with text boxes, a drop-down list, and a button.", "intro": "<p>Forms collect information. <code>&lt;input&gt;<\/code> makes a box to type in, and its <code>type<\/code> attribute changes what kind of input it is, such as <code>text<\/code>, <code>email<\/code>, or <code>number<\/code>. <code>&lt;label&gt;<\/code> names a field: when its <code>for<\/code> matches the input's <code>id<\/code>, clicking the label selects the box and screen readers announce the name. <code>&lt;textarea&gt;<\/code> is for longer text, <code>&lt;select&gt;<\/code> with <code>&lt;option&gt;<\/code> makes a drop-down list, and <code>&lt;br&gt;<\/code> starts a new line. The form will not send anything yet; that needs a server, which comes much later.<\/p><ol><li>Give every input a <code>&lt;label&gt;<\/code> whose <code>for<\/code> matches the input's <code>id<\/code>.<\/li><li>Choose a suitable <code>type<\/code>, such as <code>type=&quot;email&quot;<\/code> for an email address.<\/li><li>Use <code>&lt;select&gt;<\/code> and <code>&lt;option&gt;<\/code> for a list of choices.<\/li><\/ol>", "starter": "<h1>Join the club<\/h1>\n<form>\n  <p>\n    <label for=\"name\">Your name<\/label><br>\n    <input type=\"text\" id=\"name\">\n  <\/p>\n  <p>\n    <label for=\"day\">Best day for you<\/label><br>\n    <select id=\"day\">\n      <option>Monday<\/option>\n      <option>Wednesday<\/option>\n    <\/select>\n  <\/p>\n  <button>Join<\/button>\n<\/form>", "challenge": "Add an email field and a \"Tell us about yourself\" text area, each with a label. Add Friday to the drop-down list.", "hint": "<p>Use <code>&lt;input type=&quot;email&quot; id=&quot;email&quot;&gt;<\/code> with <code>&lt;label for=&quot;email&quot;&gt;<\/code>. Unlike <code>&lt;input&gt;<\/code>, <code>&lt;textarea&gt;<\/code> needs a closing <code>&lt;/textarea&gt;<\/code> tag.<\/p>", "checklist": [], "question": "How do you connect a <code>&lt;label&gt;<\/code> to its input?", "options": ["Put them on the same line", "Give them the same colour", "Match the label's <code>for<\/code> with the input's <code>id<\/code>"], "correct": 2, "explanation": "When <code>for<\/code> and <code>id<\/code> match, the browser knows the label belongs to that input.", "solution": "<h1>Join the club<\/h1>\n<form>\n  <p>\n    <label for=\"name\">Your name<\/label><br>\n    <input type=\"text\" id=\"name\">\n  <\/p>\n  <p>\n    <label for=\"email\">Email address<\/label><br>\n    <input type=\"email\" id=\"email\">\n  <\/p>\n  <p>\n    <label for=\"day\">Best day for you<\/label><br>\n    <select id=\"day\">\n      <option>Monday<\/option>\n      <option>Wednesday<\/option>\n      <option>Friday<\/option>\n    <\/select>\n  <\/p>\n  <p>\n    <label for=\"about\">Tell us about yourself<\/label><br>\n    <textarea id=\"about\" rows=\"4\"><\/textarea>\n  <\/p>\n  <button>Join<\/button>\n<\/form>"}, {"num": 9, "part": 0, "title": "A complete HTML document", "goal": "Write the full structure that every real web page file needs.", "intro": "<p>So far you have written page content only. A real <code>.html<\/code> file wraps that content in a standard structure. <code>&lt;!doctype html&gt;<\/code> tells the browser to use modern HTML. <code>&lt;html lang=&quot;en&quot;&gt;<\/code> wraps everything and states the language. <code>&lt;head&gt;<\/code> holds information about the page that is not shown on it, such as the <code>&lt;title&gt;<\/code> that appears in the browser tab. <code>&lt;body&gt;<\/code> holds everything visible. A comment, written <code>&lt;!-- like this --&gt;<\/code>, is a note for people; the browser ignores it. This course shows the page title above the preview so you can check it.<\/p><ol><li>Start the file with <code>&lt;!doctype html&gt;<\/code>.<\/li><li>Put <code>&lt;meta charset=&quot;utf-8&quot;&gt;<\/code> and the <code>&lt;title&gt;<\/code> inside <code>&lt;head&gt;<\/code>.<\/li><li>Put all visible content inside <code>&lt;body&gt;<\/code>.<\/li><\/ol>", "starter": "<!doctype html>\n<html lang=\"en\">\n<head>\n  <meta charset=\"utf-8\">\n  <title>My first page<\/title>\n<\/head>\n<body>\n  <\!-- Everything visible goes in the body -->\n  <h1>Hello!<\/h1>\n  <p>This is a complete HTML page.<\/p>\n<\/body>\n<\/html>", "challenge": "Change the page title. Add the line <code>&lt;meta name=&quot;viewport&quot; content=&quot;width=device-width, initial-scale=1&quot;&gt;<\/code> inside the head so the page fits phone screens, and add a comment of your own.", "hint": "<p>The title appears above the preview, not inside it. A comment starts with <code>&lt;!--<\/code> and ends with <code>--&gt;<\/code>.<\/p>", "checklist": [], "question": "Where does the <code>&lt;title&gt;<\/code> element go?", "options": ["Inside <code>&lt;body&gt;<\/code>", "Inside <code>&lt;head&gt;<\/code>", "After <code>&lt;/html&gt;<\/code>"], "correct": 1, "explanation": "The head holds information about the page, such as the title shown in the browser tab.", "solution": "<!doctype html>\n<html lang=\"en\">\n<head>\n  <meta charset=\"utf-8\">\n  <meta name=\"viewport\" content=\"width=device-width, initial-scale=1\">\n  <title>Sam's first web page<\/title>\n<\/head>\n<body>\n  <\!-- Main heading for the page -->\n  <h1>Hello!<\/h1>\n  <p>This is a complete HTML page.<\/p>\n<\/body>\n<\/html>"}, {"num": 10, "part": 0, "title": "HTML project: About me", "goal": "Combine everything from Part 1 to build a complete \"About me\" page.", "intro": "<p>Time to put it all together. Start from the template below and make it yours. Work one step at a time: make one change, press Run, and check the result. If something breaks, undo your last change, or check that tags, quotes, and closing tags match.<\/p><ol><li>Fill in each section with your own content.<\/li><li>Use at least one list, one link, one image, and one table.<\/li><li>Check that every opening tag has a matching closing tag.<\/li><\/ol>", "starter": "<!doctype html>\n<html lang=\"en\">\n<head>\n  <meta charset=\"utf-8\">\n  <meta name=\"viewport\" content=\"width=device-width, initial-scale=1\">\n  <title>About me<\/title>\n<\/head>\n<body>\n  <header>\n    <h1>About me<\/h1>\n    <nav>\n      <a href=\"#hobbies\">Hobbies<\/a> |\n      <a href=\"#week\">My week<\/a>\n    <\/nav>\n  <\/header>\n  <main>\n    <section>\n      <h2>Hello<\/h2>\n      <img src=\"images/flower.svg\" alt=\"A pink flower\" width=\"120\">\n      <p>My name is … and I like …<\/p>\n    <\/section>\n    <section id=\"hobbies\">\n      <h2>Hobbies<\/h2>\n      <ul>\n        <li>…<\/li>\n      <\/ul>\n    <\/section>\n    <section id=\"week\">\n      <h2>My week<\/h2>\n      <table border=\"1\">\n        <tr><th>Day<\/th><th>Activity<\/th><\/tr>\n        <tr><td>…<\/td><td>…<\/td><\/tr>\n      <\/table>\n    <\/section>\n  <\/main>\n  <footer>\n    <p>Made by me with HTML.<\/p>\n  <\/footer>\n<\/body>\n<\/html>", "challenge": "Replace every … with your own content. Add a third section with a link to a favourite website, and add a matching link in the nav.", "hint": "<p>Give the new section an id, such as <code>&lt;section id=&quot;links&quot;&gt;<\/code>, then add <code>&lt;a href=&quot;#links&quot;&gt;Links&lt;/a&gt;<\/code> to the nav.<\/p>", "checklist": ["The page has a title (shown above the preview).", "There is one <code>&lt;h1&gt;<\/code>, and each section starts with an <code>&lt;h2&gt;<\/code>.", "The page has at least one list, one link, one image, and one table.", "Every image has helpful <code>alt<\/code> text.", "Every nav link jumps to the right section."], "question": "Your page looks wrong after several changes. What should you do first?", "options": ["Add more code until it works", "Delete the page and start again", "Undo your last change and check the result"], "correct": 2, "explanation": "Changing one thing at a time helps you find what caused a problem.", "solution": "<!doctype html>\n<html lang=\"en\">\n<head>\n  <meta charset=\"utf-8\">\n  <meta name=\"viewport\" content=\"width=device-width, initial-scale=1\">\n  <title>About Sam<\/title>\n<\/head>\n<body>\n  <header>\n    <h1>About Sam<\/h1>\n    <nav>\n      <a href=\"#hobbies\">Hobbies<\/a> |\n      <a href=\"#week\">My week<\/a> |\n      <a href=\"#links\">Links<\/a>\n    <\/nav>\n  <\/header>\n  <main>\n    <section>\n      <h2>Hello<\/h2>\n      <img src=\"images/flower.svg\" alt=\"A pink flower\" width=\"120\">\n      <p>My name is Sam and I like drawing, football, and music.<\/p>\n    <\/section>\n    <section id=\"hobbies\">\n      <h2>Hobbies<\/h2>\n      <ul>\n        <li>Drawing comics<\/li>\n        <li>Playing football<\/li>\n        <li>Learning the guitar<\/li>\n      <\/ul>\n    <\/section>\n    <section id=\"week\">\n      <h2>My week<\/h2>\n      <table border=\"1\">\n        <tr><th>Day<\/th><th>Activity<\/th><\/tr>\n        <tr><td>Monday<\/td><td>Football<\/td><\/tr>\n        <tr><td>Thursday<\/td><td>Coding club<\/td><\/tr>\n      <\/table>\n    <\/section>\n    <section id=\"links\">\n      <h2>Links<\/h2>\n      <p><a href=\"https://www.wikipedia.org\" target=\"_blank\">Wikipedia<\/a> is where I look things up.<\/p>\n    <\/section>\n  <\/main>\n  <footer>\n    <p>Made by Sam with HTML.<\/p>\n  <\/footer>\n<\/body>\n<\/html>"}, {"num": 11, "part": 1, "title": "CSS basics", "goal": "Connect CSS to a page and understand selectors, properties, and values.", "intro": "<p>CSS rules tell the browser how selected HTML elements should look. A rule has a selector, followed by properties and values inside curly braces. Each property–value pair ends with a semicolon. In these exercises, the <code>&lt;style&gt;<\/code> element holds the CSS. On a real website, you would often move the rules into a separate <code>style.css<\/code> file and connect it with <code>&lt;link rel=&quot;stylesheet&quot; href=&quot;style.css&quot;&gt;<\/code> in the head.<\/p><ol><li>A selector chooses what to style, such as <code>h1<\/code> or <code>p<\/code>.<\/li><li>A property names what changes, such as <code>color<\/code>.<\/li><li>A value tells the browser how, such as <code>teal<\/code>.<\/li><\/ol>", "starter": "<style>\n  body { font-family: Arial, sans-serif; }\n  h1 { color: navy; }\n  p { color: #334155; }\n<\/style>\n<h1>My styled page<\/h1>\n<p>CSS changes how this page looks.<\/p>", "challenge": "Change the heading colour and make the paragraph larger. Add a background colour to the page.", "hint": "<p>Try changing <code>navy<\/code> to <code>teal<\/code>. Add <code>font-size: 20px;<\/code> to the <code>p<\/code> rule and <code>background: #f0f7ff;<\/code> to the <code>body<\/code> rule.<\/p>", "checklist": [], "question": "In the rule <code>p { color: teal; }<\/code>, what is <code>color<\/code>?", "options": ["A value", "A selector", "A property"], "correct": 2, "explanation": "<code>color<\/code> is the property; <code>teal<\/code> is its value, and <code>p<\/code> is the selector.", "solution": "<style>\n  body { font-family: Arial, sans-serif; background: #f0f7ff; }\n  h1 { color: teal; }\n  p { color: #334155; font-size: 20px; }\n<\/style>\n<h1>My styled page<\/h1>\n<p>CSS changes how this page looks.<\/p>"}, {"num": 12, "part": 1, "title": "Text and colours", "goal": "Change fonts, text size, alignment, and colours.", "intro": "<p>Colours can be written as names, such as <code>tomato<\/code>, or as hex codes, such as <code>#ff6347<\/code>. The <code>color<\/code> property sets the text colour and <code>background-color<\/code> sets the colour behind it. <code>font-family<\/code> chooses a font: list a few in order of preference and end with a general family, such as <code>sans-serif<\/code> or <code>serif<\/code>, in case the others are missing. <code>font-size<\/code> sets the size and <code>text-align<\/code> lines text up to the left, centre, or right.<\/p><ol><li><code>color<\/code> changes text colour; <code>background-color<\/code> changes the background.<\/li><li><code>font-family<\/code> and <code>font-size<\/code> change the font and its size.<\/li><li><code>text-align: center;<\/code> centres text.<\/li><\/ol>", "starter": "<style>\n  body { font-family: Georgia, serif; background-color: #fffaf0; }\n  h1 { color: #b33a3a; text-align: center; }\n  p { font-size: 18px; line-height: 1.5; }\n<\/style>\n<h1>Autumn<\/h1>\n<p>The leaves turn red, orange, and gold.<\/p>\n<p>The days get shorter and cooler.<\/p>", "challenge": "Centre the paragraphs, switch the page to a sans-serif font, and give the heading a background colour.", "hint": "<p>Add <code>text-align: center;<\/code> to the <code>p<\/code> rule. Change the body font to <code>Arial, sans-serif<\/code>. Add <code>background-color: gold;<\/code> to the <code>h1<\/code> rule.<\/p>", "checklist": [], "question": "Which property changes the colour of text?", "options": ["<code>background-color<\/code>", "<code>color<\/code>", "<code>font-color<\/code>"], "correct": 1, "explanation": "<code>color<\/code> sets the text colour. There is no <code>font-color<\/code> property in CSS.", "solution": "<style>\n  body { font-family: Arial, sans-serif; background-color: #fffaf0; }\n  h1 { color: #b33a3a; text-align: center; background-color: gold; }\n  p { font-size: 18px; line-height: 1.5; text-align: center; }\n<\/style>\n<h1>Autumn<\/h1>\n<p>The leaves turn red, orange, and gold.<\/p>\n<p>The days get shorter and cooler.<\/p>"}, {"num": 13, "part": 1, "title": "Classes and the box model", "goal": "Style chosen elements with classes and control space with padding, borders, and margins.", "intro": "<p>A selector such as <code>p<\/code> styles every paragraph. A class lets you style only some elements: add <code>class=&quot;note&quot;<\/code> in the HTML and write <code>.note<\/code> (with a dot) in the CSS. An element can have more than one class, separated by spaces. Every element is a box: the content sits inside padding, the padding sits inside a border, and margin is the space outside the border that pushes other boxes away.<\/p><ol><li>Use <code>class=&quot;note&quot;<\/code> in HTML and <code>.note<\/code> in CSS to style matching elements.<\/li><li><code>padding<\/code> adds space inside the border.<\/li><li><code>margin<\/code> adds space outside the border.<\/li><\/ol>", "starter": "<style>\n  .note { background-color: #e8f4ff; border: 2px solid #4a90d9; border-radius: 8px; padding: 12px; margin: 16px 0; }\n  .warning { background-color: #fff1e6; border-color: #e07b39; }\n<\/style>\n<h1>Club notes<\/h1>\n<p class=\"note\">Bring your water bottle.<\/p>\n<p class=\"note warning\">The trip is on Friday, so don't be late!<\/p>\n<p>This paragraph has no class, so it keeps the normal style.<\/p>", "challenge": "Create a class called <code>tip<\/code> with a light green background, and add <code>note tip<\/code> to the last paragraph. Then change the padding of <code>.note<\/code> to <code>24px<\/code> and watch the boxes grow.", "hint": "<p>Copy the <code>.warning<\/code> rule, rename it <code>.tip<\/code>, and use a colour such as <code>#e9f8ee<\/code>. Then use <code>&lt;p class=&quot;note tip&quot;&gt;<\/code>.<\/p>", "checklist": [], "question": "What does padding add?", "options": ["Space outside an element", "A click action", "Space inside an element's border"], "correct": 2, "explanation": "Padding is inside the border. Margin is outside it.", "solution": "<style>\n  .note { background-color: #e8f4ff; border: 2px solid #4a90d9; border-radius: 8px; padding: 24px; margin: 16px 0; }\n  .warning { background-color: #fff1e6; border-color: #e07b39; }\n  .tip { background-color: #e9f8ee; border-color: #3a9d5d; }\n<\/style>\n<h1>Club notes<\/h1>\n<p class=\"note\">Bring your water bottle.<\/p>\n<p class=\"note warning\">The trip is on Friday, so don't be late!<\/p>\n<p class=\"note tip\">Tip: pack a snack for the bus.<\/p>"}, {"num": 14, "part": 1, "title": "Layout with Flexbox", "goal": "Use Flexbox to arrange content in rows and adapt it to smaller screens.", "intro": "<p>By default, block elements stack from top to bottom. Flexbox lets you place items side by side. Set <code>display: flex;<\/code> on a container and its children line up in a row. <code>gap<\/code> adds space between them. A media query, written <code>@media (max-width: 500px) { … }<\/code>, applies rules only on narrow screens, so you can stack the items on phones. Use the Phone width button above the preview to test it.<\/p><ol><li>Set <code>display: flex;<\/code> on a container to arrange its children in a row.<\/li><li>Use <code>gap<\/code> to add space between the items.<\/li><li>Use a media query with <code>flex-direction: column;<\/code> to stack them on small screens.<\/li><\/ol>", "starter": "<style>\n  .cards { display: flex; gap: 12px; }\n  .card { padding: 16px; border: 1px solid #9aa; border-radius: 8px; background: #f3f8ff; }\n  @media (max-width: 500px) { .cards { flex-direction: column; } }\n<\/style>\n<div class=\"cards\">\n  <article class=\"card\"><h2>Card one<\/h2><p>First idea.<\/p><\/article>\n  <article class=\"card\"><h2>Card two<\/h2><p>Second idea.<\/p><\/article>\n<\/div>", "challenge": "Change the card text and add a third card. Add <code>flex: 1;<\/code> to the <code>.card<\/code> rule so the cards share the space evenly, then try Phone width.", "hint": "<p>Copy one whole <code>&lt;article class=&quot;card&quot;&gt;…&lt;/article&gt;<\/code> line and change its text. <code>flex: 1;<\/code> goes inside the braces of the <code>.card<\/code> rule.<\/p>", "checklist": [], "question": "What does <code>display: flex;<\/code> do to a container?", "options": ["Hides the container", "Arranges its children in a row", "Makes its text bold"], "correct": 1, "explanation": "Flexbox places the container's children side by side, unless you change <code>flex-direction<\/code>.", "solution": "<style>\n  .cards { display: flex; gap: 12px; }\n  .card { flex: 1; padding: 16px; border: 1px solid #9aa; border-radius: 8px; background: #f3f8ff; }\n  @media (max-width: 500px) { .cards { flex-direction: column; } }\n<\/style>\n<div class=\"cards\">\n  <article class=\"card\"><h2>HTML<\/h2><p>Page structure.<\/p><\/article>\n  <article class=\"card\"><h2>CSS<\/h2><p>Page style.<\/p><\/article>\n  <article class=\"card\"><h2>JavaScript<\/h2><p>Page actions.<\/p><\/article>\n<\/div>"}, {"num": 15, "part": 1, "title": "CSS project: Style your page", "goal": "Use CSS to give your \"About me\" page a style of its own.", "intro": "<p>Now style the page you built in Part 1. The starter below is an \"About me\" page with a <code>&lt;style&gt;<\/code> element in its head and a few rules to begin with. Change them and add your own. Two or three main colours usually look tidier than many. As before, make one change at a time and press Run.<\/p><ol><li>Choose a font and colours for the whole page with the <code>body<\/code> rule.<\/li><li>Style the header, sections, and footer.<\/li><li>Use Flexbox to line up the nav links, and check the page at Phone width.<\/li><\/ol>", "starter": "<!doctype html>\n<html lang=\"en\">\n<head>\n  <meta charset=\"utf-8\">\n  <meta name=\"viewport\" content=\"width=device-width, initial-scale=1\">\n  <title>About me<\/title>\n  <style>\n    body { font-family: Arial, sans-serif; margin: 0; background-color: #f5f7fb; color: #1d2b3a; }\n    header { background-color: #2459d3; color: white; padding: 16px 20px; }\n    header a { color: white; }\n    main { padding: 20px; }\n    section { background-color: white; padding: 16px; margin-bottom: 16px; }\n  <\/style>\n<\/head>\n<body>\n  <header>\n    <h1>About me<\/h1>\n    <nav>\n      <a href=\"#hobbies\">Hobbies<\/a>\n      <a href=\"#week\">My week<\/a>\n    <\/nav>\n  <\/header>\n  <main>\n    <section>\n      <h2>Hello<\/h2>\n      <img src=\"images/flower.svg\" alt=\"A pink flower\" width=\"120\">\n      <p>My name is Sam and I like drawing, football, and music.<\/p>\n    <\/section>\n    <section id=\"hobbies\">\n      <h2>Hobbies<\/h2>\n      <ul>\n        <li>Drawing comics<\/li>\n        <li>Playing football<\/li>\n        <li>Learning the guitar<\/li>\n      <\/ul>\n    <\/section>\n    <section id=\"week\">\n      <h2>My week<\/h2>\n      <table>\n        <tr><th>Day<\/th><th>Activity<\/th><\/tr>\n        <tr><td>Monday<\/td><td>Football<\/td><\/tr>\n        <tr><td>Thursday<\/td><td>Coding club<\/td><\/tr>\n      <\/table>\n    <\/section>\n  <\/main>\n  <footer>\n    <p>Made by Sam with HTML and CSS.<\/p>\n  <\/footer>\n<\/body>\n<\/html>", "challenge": "Choose your own colour scheme. Make each section look like a card with a border and rounded corners, put space between the nav links with Flexbox, and style the footer.", "hint": "<p>Add <code>border-radius: 10px;<\/code> and a <code>border<\/code> to the <code>section<\/code> rule. For the nav, add a new rule: <code>nav { display: flex; gap: 16px; }<\/code>. Use <code>footer { … }<\/code> to style the footer.<\/p>", "checklist": ["Text is easy to read against its background.", "The page uses two or three main colours.", "Sections have space inside and around them.", "The nav links are spaced out with Flexbox.", "The page still looks good at Phone width."], "question": "You want every section to look the same. Which selector is best?", "options": ["<code>h1<\/code>", "<code>#hobbies<\/code>", "<code>section<\/code>"], "correct": 2, "explanation": "The <code>section<\/code> selector styles every section element; <code>#hobbies<\/code> would style only one.", "solution": "<!doctype html>\n<html lang=\"en\">\n<head>\n  <meta charset=\"utf-8\">\n  <meta name=\"viewport\" content=\"width=device-width, initial-scale=1\">\n  <title>About me<\/title>\n  <style>\n    body { font-family: Arial, sans-serif; margin: 0; background-color: #fdf6ec; color: #2b2118; }\n    header { background-color: #c2552d; color: white; padding: 16px 20px; }\n    header h1 { margin: 0 0 8px; }\n    nav { display: flex; gap: 16px; }\n    nav a { color: white; font-weight: bold; }\n    main { padding: 20px; max-width: 700px; margin: 0 auto; }\n    section { background-color: white; border: 2px solid #f0c9a8; border-radius: 10px; padding: 16px; margin-bottom: 16px; }\n    h2 { color: #c2552d; margin-top: 0; }\n    th, td { border: 1px solid #f0c9a8; padding: 6px 12px; }\n    footer { text-align: center; color: #7a5b45; padding: 12px; }\n  <\/style>\n<\/head>\n<body>\n  <header>\n    <h1>About me<\/h1>\n    <nav>\n      <a href=\"#hobbies\">Hobbies<\/a>\n      <a href=\"#week\">My week<\/a>\n    <\/nav>\n  <\/header>\n  <main>\n    <section>\n      <h2>Hello<\/h2>\n      <img src=\"images/flower.svg\" alt=\"A pink flower\" width=\"120\">\n      <p>My name is Sam and I like drawing, football, and music.<\/p>\n    <\/section>\n    <section id=\"hobbies\">\n      <h2>Hobbies<\/h2>\n      <ul>\n        <li>Drawing comics<\/li>\n        <li>Playing football<\/li>\n        <li>Learning the guitar<\/li>\n      <\/ul>\n    <\/section>\n    <section id=\"week\">\n      <h2>My week<\/h2>\n      <table>\n        <tr><th>Day<\/th><th>Activity<\/th><\/tr>\n        <tr><td>Monday<\/td><td>Football<\/td><\/tr>\n        <tr><td>Thursday<\/td><td>Coding club<\/td><\/tr>\n      <\/table>\n    <\/section>\n  <\/main>\n  <footer>\n    <p>Made by Sam with HTML and CSS.<\/p>\n  <\/footer>\n<\/body>\n<\/html>"}, {"num": 16, "part": 2, "title": "Make a button work", "goal": "Use a little JavaScript to make a button show and hide a message.", "intro": "<p>JavaScript code goes inside a <code>&lt;script&gt;<\/code> element. <code>document.querySelector(&quot;#tip&quot;)<\/code> finds the element with <code>id=&quot;tip&quot;<\/code>, and <code>const<\/code> stores it under a name so you can use it again. <code>addEventListener(&quot;click&quot;, …)<\/code> waits for a click and then runs the code inside the curly braces. <code>tip.hidden = !tip.hidden<\/code> switches the message between hidden and shown. You do not need to understand every symbol yet; try changing the words first.<\/p><ol><li>Give the button and the message clear <code>id<\/code> values.<\/li><li>Find them with <code>document.querySelector<\/code>.<\/li><li>Listen for a click with <code>addEventListener<\/code> and change the page in response.<\/li><\/ol>", "starter": "<button id=\"toggle\">Show tip<\/button>\n<p id=\"tip\" hidden>HTML gives the page its structure.<\/p>\n<script>\n  const button = document.querySelector(\"#toggle\");\n  const tip = document.querySelector(\"#tip\");\n  button.addEventListener(\"click\", () => {\n    tip.hidden = !tip.hidden;\n    button.textContent = tip.hidden ? \"Show tip\" : \"Hide tip\";\n  });\n<\/script>", "challenge": "Change the tip sentence and the two button labels. Click the button a few times to check that it still shows and hides the tip.", "hint": "<p>The tip sentence is between <code>&lt;p id=&quot;tip&quot; hidden&gt;<\/code> and <code>&lt;/p&gt;<\/code>. The labels are the words in quotation marks on the <code>button.textContent<\/code> line, and the first label also appears in the <code>&lt;button&gt;<\/code> tag. Keep the quotation marks.<\/p>", "checklist": [], "question": "What does <code>addEventListener(&quot;click&quot;, …)<\/code> do?", "options": ["Adds a CSS colour", "Waits for a click, then runs instructions", "Creates a new HTML file"], "correct": 1, "explanation": "It connects an event, such as a click, to the code that should run.", "solution": "<button id=\"toggle\">Show a fun fact<\/button>\n<p id=\"tip\" hidden>The first website went online in 1991.<\/p>\n<script>\n  const button = document.querySelector(\"#toggle\");\n  const tip = document.querySelector(\"#tip\");\n  button.addEventListener(\"click\", () => {\n    tip.hidden = !tip.hidden;\n    button.textContent = tip.hidden ? \"Show a fun fact\" : \"Hide the fun fact\";\n  });\n<\/script>"}]};
+
+/* ---------- Built-in pictures students can use as images/NAME.svg ---------- */
+const IMAGES = {
+  sun: '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 200 200" width="200" height="200"><g stroke="#f5a400" stroke-width="10" stroke-linecap="round"><line x1="100" y1="10" x2="100" y2="38"/><line x1="100" y1="162" x2="100" y2="190"/><line x1="10" y1="100" x2="38" y2="100"/><line x1="162" y1="100" x2="190" y2="100"/><line x1="36" y1="36" x2="56" y2="56"/><line x1="164" y1="36" x2="144" y2="56"/><line x1="36" y1="164" x2="56" y2="144"/><line x1="164" y1="164" x2="144" y2="144"/></g><circle cx="100" cy="100" r="50" fill="#ffcc1f" stroke="#f5a400" stroke-width="6"/><circle cx="82" cy="92" r="6" fill="#5a3a00"/><circle cx="118" cy="92" r="6" fill="#5a3a00"/><path d="M78 112 Q100 134 122 112" fill="none" stroke="#5a3a00" stroke-width="6" stroke-linecap="round"/></svg>',
+  mountains: '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 300 200" width="300" height="200"><rect width="300" height="200" fill="#bfe3ff"/><circle cx="255" cy="40" r="18" fill="#ffd23f"/><polygon points="100,170 200,30 300,170" fill="#6d8fa6"/><polygon points="200,30 175,65 188,58 200,68 212,58 225,65" fill="#fff"/><polygon points="0,170 90,50 180,170" fill="#4f7086"/><polygon points="90,50 67,80 78,74 90,84 101,74 113,80" fill="#fff"/><path d="M0 165 Q75 145 150 165 T300 160 V200 H0 Z" fill="#6cbf5a"/></svg>',
+  flower: '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 200 240" width="200" height="240"><path d="M100 110 V232" stroke="#3f9a4a" stroke-width="8"/><ellipse cx="72" cy="180" rx="28" ry="12" fill="#5cb85c" transform="rotate(-30 72 180)"/><ellipse cx="128" cy="196" rx="28" ry="12" fill="#5cb85c" transform="rotate(30 128 196)"/><g fill="#ff8fb8"><circle cx="100" cy="58" r="28"/><circle cx="138" cy="86" r="28"/><circle cx="124" cy="130" r="28"/><circle cx="76" cy="130" r="28"/><circle cx="62" cy="86" r="28"/></g><circle cx="100" cy="98" r="24" fill="#ffd23f"/></svg>',
+};
+const IMAGE_URI = {};
+for (const [k, v] of Object.entries(IMAGES)) IMAGE_URI[k] = "data:image/svg+xml;charset=utf-8," + encodeURIComponent(v);
+// The student's code keeps the real-world path; only the preview copy points at the built-in picture.
+const withImages = code => code.replace(/(?:\.\/)?images\/(sun|mountains|flower)\.svg/g, (m, n) => IMAGE_URI[n]);
+
+/* ---------- Storage (browser-only, optional) ---------- */
+const STORE_KEY = "web-course-v2";
+let storageOk = true;
+function loadState() {
+  try {
+    const raw = window.localStorage.getItem(STORE_KEY);
+    return raw ? JSON.parse(raw) : {};
+  } catch (e) { storageOk = false; return {}; }
+}
+const freshState = () => ({ current: 0, done: {}, code: {}, quiz: {}, checklist: {} });
+let state = Object.assign(freshState(), loadState());
+function saveState() {
+  if (!storageOk) return;
+  try { window.localStorage.setItem(STORE_KEY, JSON.stringify(state)); }
+  catch (e) { storageOk = false; document.getElementById("storage-note").hidden = false; }
+}
+// Probe that writes actually work (private windows may allow reads but throw on writes).
+try { window.localStorage.setItem(STORE_KEY + "-probe", "1"); window.localStorage.removeItem(STORE_KEY + "-probe"); }
+catch (e) { storageOk = false; }
+
+/* ---------- Helpers ---------- */
+const $ = (sel, root = document) => root.querySelector(sel);
+function el(tag, attrs = {}, html) {
+  const node = document.createElement(tag);
+  for (const [k, v] of Object.entries(attrs)) {
+    if (k === "class") node.className = v;
+    else if (k === "style" && typeof v === "object") Object.assign(node.style, v);
+    else if (k.startsWith("on")) node.addEventListener(k.slice(2), v);
+    else if (v === true) node.setAttribute(k, "");
+    else if (v !== false && v != null) node.setAttribute(k, v);
+  }
+  if (html != null) node.innerHTML = html;
+  return node;
+}
+const lessons = COURSE.lessons;
+const parts = COURSE.parts;
+// Page 0 is "Start here"; page N is lesson N.
+const pageCount = lessons.length + 1;
+const partDone = p => p.lessons.filter(n => state.done[n]).length;
+const isPartStart = L => parts[L.part].lessons[0] === L.num;
+
+/* ---------- Header & lesson navigation ---------- */
+$("#brand").textContent = COURSE.title;
+function renderProgress() {
+  const n = lessons.filter(l => state.done[l.num]).length;
+  $("#progress-fill").style.width = (n / lessons.length * 100) + "%";
+  $("#progress-text").textContent = `${n} of ${lessons.length} lessons complete`;
+}
+function navButton(page, badge, label, done) {
+  const btn = el("button", {
+    type: "button", class: "lesson-link" + (done ? " done" : ""),
+    "aria-current": state.current === page ? "page" : false,
+    onclick: () => { go(page); if (narrow.matches) $("#nav-details").open = false; },
+  });
+  btn.append(el("span", { class: "lesson-badge", "aria-hidden": "true" }, done ? "✓" : String(badge)));
+  const name = el("span", { class: "lesson-name" });
+  name.textContent = label;
+  btn.append(name);
+  if (done) btn.append(el("span", { class: "visually-hidden" }, " (complete)"));
+  const li = el("li"); li.append(btn);
+  return li;
+}
+function renderNav() {
+  const box = $("#lesson-list");
+  box.innerHTML = "";
+  const intro = el("ol"); intro.append(navButton(0, "★", "Start here", false));
+  box.append(intro);
+  parts.forEach((p, pi) => {
+    const head = el("div", { class: "part-head" });
+    const h = el("h2", { id: "part-head-" + pi }); h.textContent = `${p.label}: ${p.title}`;
+    head.append(h, el("span", {}, `${partDone(p)}/${p.lessons.length}`));
+    const list = el("ol", { "aria-labelledby": "part-head-" + pi });
+    for (const n of p.lessons) list.append(navButton(n, n, `Lesson ${n}: ${lessons[n - 1].title}`, state.done[n]));
+    box.append(head, list);
+  });
+  $("#nav-current").textContent = state.current ? `· now on Lesson ${state.current}` : "· Start here";
+  if (!storageOk) $("#storage-note").hidden = false;
+  const cur = box.querySelector('[aria-current="page"]');
+  if (cur && !narrow.matches) cur.scrollIntoView({ block: "nearest" });
+}
+// The lesson list is always open beside the content on wide screens and collapsible on phones.
+const narrow = window.matchMedia("(max-width: 820px)");
+const syncNav = () => { $("#nav-details").open = !narrow.matches; };
+syncNav();
+if (narrow.addEventListener) narrow.addEventListener("change", syncNav);
+
+function go(page, focus = true) {
+  state.current = Math.max(0, Math.min(pageCount - 1, page));
+  saveState();
+  try { history.replaceState(null, "", "#" + (state.current ? "lesson-" + state.current : "start")); } catch (e) {}
+  renderNav();
+  renderPage();
+  window.scrollTo(0, 0);
+  if (focus) { const h = $("#lesson h1"); if (h) h.focus({ preventScroll: true }); }
+}
+
+/* ---------- Pages ---------- */
+function renderPage() {
+  const main = $("#lesson");
+  main.innerHTML = "";
+  if (state.current === 0) renderStart(main);
+  else renderLesson(main, lessons[state.current - 1]);
+  main.append(pager());
+}
+
+function pager() {
+  const p = el("div", { class: "pager" });
+  const cur = state.current;
+  const prev = el("button", { type: "button", class: "btn", onclick: () => go(cur - 1) });
+  prev.textContent = cur <= 1 ? "← Start here" : `← Lesson ${cur - 1}`;
+  prev.disabled = cur === 0;
+  const next = el("button", { type: "button", class: "btn btn-primary", onclick: () => go(cur + 1) });
+  if (cur === pageCount - 1) { next.disabled = true; next.textContent = "You've reached the end 🎉"; }
+  else if (cur === 0) next.textContent = "Begin Lesson 1 →";
+  else {
+    const N = lessons[cur];
+    next.textContent = isPartStart(N) ? `Next: ${parts[N.part].label} — ${parts[N.part].title} →` : `Next: Lesson ${cur + 1} →`;
+  }
+  p.append(prev, next);
+  return p;
+}
+
+function renderStart(main) {
+  const intro = el("section", { class: "card" });
+  intro.append(el("p", { class: "eyebrow" }, "Welcome"));
+  intro.append(el("h1", { class: "lesson-title", tabindex: "-1" }, COURSE.title));
+  intro.append(el("p", { style: "margin:0 0 16px" }, COURSE.subtitle));
+  const grid = el("div", { class: "parts-grid" });
+  parts.forEach(p => {
+    const card = el("article", { class: "part-card" });
+    card.append(el("p", { class: "eyebrow" }, p.label));
+    const h = el("h3"); h.textContent = p.title; card.append(h);
+    const first = p.lessons[0], last = p.lessons[p.lessons.length - 1];
+    const range = p.lessons.length === 1 ? `Lesson ${first}` : `Lessons ${first}–${last}`;
+    card.append(el("p", {}, `${range} · ${partDone(p)} of ${p.lessons.length} complete`));
+    const nextUp = p.lessons.find(n => !state.done[n]) || first;
+    const btn = el("button", { type: "button", class: "btn", onclick: () => go(nextUp) });
+    btn.textContent = partDone(p) === 0 ? `Start ${p.label}` : partDone(p) === p.lessons.length ? "Review" : `Continue at Lesson ${nextUp}`;
+    card.append(btn);
+    grid.append(card);
+  });
+  intro.append(grid);
+  main.append(intro);
+
+  const gs = el("section", { class: "card intro" });
+  gs.append(el("h2", { class: "card-title" }, "Get started"));
+  gs.insertAdjacentHTML("beforeend", COURSE.getStarted);
+  main.append(gs);
+
+  const how = el("section", { class: "card intro" });
+  how.append(el("h2", { class: "card-title" }, "How this page works"));
+  how.insertAdjacentHTML("beforeend",
+    "<ol>" +
+    "<li>Use the <strong>Course lessons</strong> list to move between lessons. Work through the parts in order: HTML, then CSS, then JavaScript.</li>" +
+    "<li>Each lesson has a code editor. Change the code, then press <strong>Run</strong> to see the result in the preview.</li>" +
+    "<li>Try the challenge. Open the hint only if you get stuck.</li>" +
+    "<li>Answer the quick check. A correct answer completes the lesson and shows a sample solution.</li>" +
+    "<li><strong>Reset code</strong> puts the starter code back in that lesson's editor only, and <strong>Undo</strong> brings your code back. <strong>Reset all progress</strong>, at the bottom of this page, clears every lesson.</li>" +
+    "</ol>" +
+    "<p>Your code and progress are saved in this browser only. Nothing is sent anywhere.</p>");
+  main.append(how);
+  main.append(startOverCard("Start over"));
+}
+
+function renderLesson(main, L) {
+  const part = parts[L.part];
+
+  /* Part introduction on the first lesson of each part */
+  if (isPartStart(L)) {
+    const banner = el("section", { class: "card intro part-banner" });
+    banner.append(el("p", { class: "eyebrow" }, `${part.label} — starts here`));
+    const h = el("h2", { class: "card-title" }); h.textContent = part.title; banner.append(h);
+    banner.insertAdjacentHTML("beforeend", part.intro);
+    main.append(banner);
+  }
+
+  /* Explanation */
+  const head = el("section", { class: "card intro" });
+  const eb = el("p", { class: "eyebrow" }); eb.textContent = `${part.label} · ${part.title} · Lesson ${L.num} of ${lessons.length}`;
+  head.append(eb);
+  const h1 = el("h1", { class: "lesson-title", tabindex: "-1" }); h1.textContent = L.title; head.append(h1);
+  head.append(el("p", { class: "goal" }, "<strong>Goal</strong> — " + L.goal));
+  head.insertAdjacentHTML("beforeend", L.intro);
+  if (/images\/(sun|mountains|flower)\.svg/.test(L.starter) && L.num === lessons.find(x => /images\//.test(x.starter)).num) {
+    head.append(el("p", { style: "margin:8px 0 4px;font-weight:600" }, "Built-in pictures you can use:"));
+    const ul = el("ul", { class: "image-list" });
+    for (const k of Object.keys(IMAGES)) {
+      const li = el("li");
+      li.append(el("img", { src: IMAGE_URI[k], alt: "" }), el("code", {}, `images/${k}.svg`));
+      ul.append(li);
+    }
+    head.append(ul);
+  }
+  main.append(head);
+
+  /* Workspace: editor + sandboxed preview */
+  const ws = el("section", { class: "card", "aria-labelledby": "ws-title" });
+  ws.append(el("h2", { class: "card-title", id: "ws-title" }, "Try it"));
+  const grid = el("div", { class: "workspace" });
+
+  const edPane = el("div", { class: "pane" });
+  const edHead = el("div", { class: "pane-head" });
+  edHead.append(el("h3", {}, `<label for="editor">Your code</label>`));
+  const status = el("span", { class: "status", "aria-live": "polite" });
+  edHead.append(status);
+  const editor = el("textarea", { class: "editor", id: "editor", spellcheck: "false", autocapitalize: "off", autocomplete: "off", "aria-describedby": "kbd-tip" });
+  editor.value = state.code[L.num] != null ? state.code[L.num] : L.starter;
+  editor.rows = Math.min(24, Math.max(8, editor.value.split("\n").length + 1));
+  const toolbar = el("div", { class: "toolbar" });
+  const runBtn = el("button", { type: "button", class: "btn btn-primary", onclick: run }, "▶ Run");
+  const resetBtn = el("button", { type: "button", class: "btn", title: "Put the starter code back in this editor only", onclick: () => replaceCode(L.starter, "Starter code restored") }, "Reset code");
+  const undoBtn = el("button", { type: "button", class: "btn", hidden: true, title: "Bring back the code you had before" }, "↶ Undo");
+  toolbar.append(runBtn, resetBtn, undoBtn);
+  // Swap the code in this editor only, keeping the previous code so Undo can bring it back.
+  let undoCode = null;
+  function keep() {
+    if (editor.value === L.starter) delete state.code[L.num]; else state.code[L.num] = editor.value;
+    saveState();
+  }
+  function replaceCode(code, message) {
+    if (editor.value !== code) {
+      undoCode = editor.value;
+      editor.value = code;
+      keep(); run();
+      undoBtn.hidden = false;
+    }
+    status.textContent = message + (undoCode != null ? " — press Undo to get your code back" : "");
+  }
+  undoBtn.addEventListener("click", () => {
+    if (undoCode == null) return;
+    editor.value = undoCode; undoCode = null;
+    keep(); run();
+    undoBtn.hidden = true;
+    status.textContent = "Your code is back";
+    editor.focus();
+  });
+  edPane.append(edHead, editor, toolbar, el("p", { class: "kbd-tip", id: "kbd-tip" }, "Tip: press Ctrl + Enter (⌘ + Enter on Mac) to run. Tab adds two spaces; press Esc then Tab to leave the editor."));
+
+  const pvPane = el("div", { class: "pane" });
+  const pvHead = el("div", { class: "pane-head" });
+  pvHead.append(el("h3", {}, "Preview"));
+  const seg = el("div", { class: "seg", role: "group", "aria-label": "Preview width" });
+  const frameWrap = el("div", { class: "preview-frame-wrap" });
+  const setWidth = isNarrow => {
+    frameWrap.classList.toggle("narrow", isNarrow);
+    wide.setAttribute("aria-pressed", String(!isNarrow));
+    thin.setAttribute("aria-pressed", String(isNarrow));
+  };
+  const wide = el("button", { type: "button", "aria-pressed": "true", onclick: () => setWidth(false) }, "Full width");
+  const thin = el("button", { type: "button", "aria-pressed": "false", onclick: () => setWidth(true) }, "Phone width");
+  seg.append(wide, thin);
+  pvHead.append(seg);
+  const docTitle = el("p", { class: "doc-title", hidden: true });
+  // sandbox without allow-same-origin: student code runs isolated from this page and its storage.
+  // allow-popups(-to-escape-sandbox) lets target="_blank" links open normally in a new tab.
+  const frame = el("iframe", { class: "preview", sandbox: "allow-scripts allow-popups allow-popups-to-escape-sandbox", title: `Preview of your Lesson ${L.num} code`, referrerpolicy: "no-referrer" });
+  frameWrap.append(frame);
+  pvPane.append(pvHead, docTitle, frameWrap);
+
+  grid.append(edPane, pvPane);
+  ws.append(grid);
+  main.append(ws);
+
+  let saveTimer;
+  function run() {
+    frame.srcdoc = withImages(editor.value);
+    // Show the <title> (normally only visible in the browser tab). DOMParser does not run scripts.
+    let t = null;
+    try {
+      const doc = new DOMParser().parseFromString(editor.value, "text/html");
+      if (doc.querySelector("title")) t = doc.title;
+    } catch (e) {}
+    docTitle.hidden = t === null;
+    docTitle.innerHTML = "";
+    if (t !== null) { docTitle.append("Browser tab title: "); const s = el("strong"); s.textContent = t || "(empty)"; docTitle.append(s); }
+    status.textContent = "Preview updated";
+  }
+  editor.addEventListener("input", () => {
+    undoCode = null; undoBtn.hidden = true;
+    status.textContent = "Changed — press Run to update the preview";
+    clearTimeout(saveTimer);
+    saveTimer = setTimeout(() => {
+      if (editor.value === L.starter) delete state.code[L.num]; else state.code[L.num] = editor.value;
+      saveState();
+    }, 300);
+  });
+  let escaped = false;
+  editor.addEventListener("keydown", e => {
+    if ((e.ctrlKey || e.metaKey) && e.key === "Enter") { e.preventDefault(); run(); return; }
+    if (e.key === "Escape") { escaped = true; return; }
+    if (e.key === "Tab" && !e.shiftKey && !escaped) {
+      e.preventDefault();
+      editor.setRangeText("  ", editor.selectionStart, editor.selectionEnd, "end");
+      editor.dispatchEvent(new Event("input"));
+    }
+    escaped = false;
+  });
+  run();
+  status.textContent = state.code[L.num] != null ? "Your saved code" : "Starter code";
+
+  /* Challenge */
+  const ch = el("section", { class: "card" });
+  ch.append(el("h2", { class: "card-title" }, "Challenge"));
+  ch.append(el("p", { style: "margin:0" }, L.challenge));
+  const hint = el("details", { class: "hint" });
+  hint.append(el("summary", {}, "Show a hint"));
+  hint.insertAdjacentHTML("beforeend", L.hint);
+  ch.append(hint);
+  main.append(ch);
+
+  if (L.checklist.length) main.append(renderChecklist(L));
+  main.append(renderQuiz(L, code => replaceCode(code, "Sample solution loaded")));
+}
+
+function renderQuiz(L, loadCode) {
+  const card = el("section", { class: "card" });
+  card.append(el("h2", { class: "card-title" }, "Quick check"));
+  const fs = el("fieldset", { class: "quiz" });
+  fs.append(el("legend", {}, L.question));
+  const name = "quiz-" + L.num;
+  const labels = L.options.map((opt, i) => {
+    const input = el("input", { type: "radio", name, value: String(i) });
+    const label = el("label", { class: "option" });
+    label.append(input, el("span", {}, opt));
+    fs.append(label);
+    input.addEventListener("change", () => answer(i));
+    return label;
+  });
+  card.append(fs);
+  const fb = el("div", { "aria-live": "polite" });
+  card.append(fb);
+
+  const q = state.quiz[L.num] || {};
+  function showResult(i, initial) {
+    labels.forEach((lab, j) => {
+      lab.classList.toggle("correct", j === L.correct && (i === L.correct || q.revealed));
+      lab.classList.toggle("wrong", j === i && i !== L.correct);
+      if (j === i) lab.querySelector("input").checked = true;
+    });
+    fb.innerHTML = "";
+    if (i === L.correct || q.revealed) {
+      const box = el("div", { class: "feedback good" });
+      box.append(el("p", {}, (i === L.correct ? "<strong>Correct!</strong> " : "<strong>Answer:</strong> ") + L.explanation));
+      if (i === L.correct && !initial) box.append(el("p", {}, "Lesson complete. Nice work!"));
+      if (L.solution) {
+        box.append(el("p", {}, "<strong>Sample solution</strong> — compare it with your own work:"));
+        const pre = el("pre", { class: "solution", tabindex: "0", "aria-label": "Sample solution code" });
+        pre.textContent = L.solution;
+        box.append(pre);
+        box.append(el("button", { type: "button", class: "btn", onclick: () => {
+          loadCode(L.solution);
+          const ed = document.getElementById("editor");
+          ed.focus({ preventScroll: true });
+          ed.scrollIntoView({ block: "center", behavior: "smooth" });
+        } }, "Load sample into editor"));
+      }
+      fb.append(box);
+    } else if (i != null) {
+      const box = el("div", { class: "feedback bad" });
+      box.append(el("p", {}, "<strong>Not quite.</strong> Re-read the explanation above and try another answer."));
+      box.append(el("button", { type: "button", class: "btn btn-quiet", onclick: () => {
+        q.revealed = true; state.quiz[L.num] = q; saveState(); showResult(q.choice, false);
+      } }, "Reveal the answer"));
+      fb.append(box);
+    }
+  }
+  function answer(i) {
+    q.choice = i;
+    state.quiz[L.num] = q;
+    if (i === L.correct && !state.done[L.num]) { state.done[L.num] = true; renderNav(); renderProgress(); }
+    saveState();
+    showResult(i, false);
+  }
+  if (q.choice != null || q.revealed) showResult(q.choice, true);
+  return card;
+}
+
+function renderChecklist(L) {
+  const card = el("section", { class: "card" });
+  card.append(el("h2", { class: "card-title" }, "Project checklist"));
+  card.append(el("p", { style: "margin:0 0 6px;color:var(--muted)" }, "Tick each item as you check your project."));
+  const ticks = state.checklist[L.num] || {};
+  const ul = el("ul", { class: "checklist" });
+  L.checklist.forEach((item, i) => {
+    const cb = el("input", { type: "checkbox" });
+    cb.checked = !!ticks[i];
+    cb.addEventListener("change", () => { ticks[i] = cb.checked; state.checklist[L.num] = ticks; saveState(); });
+    const label = el("label");
+    label.append(cb, el("span", {}, item));
+    const li = el("li"); li.append(label); ul.append(li);
+  });
+  card.append(ul);
+  return card;
+}
+
+/* ---------- Reset everything (only from the Start page, with an in-page confirmation) ---------- */
+function resetAll() {
+  state = freshState();
+  try { window.localStorage.removeItem(STORE_KEY); } catch (e) {}
+  saveState();
+  renderProgress();
+  go(0);
+  const done = document.getElementById("reset-all-status");
+  if (done) done.textContent = "All progress has been reset.";
+}
+function startOverCard(titleHTML) {
+  const card = el("section", { class: "card" });
+  card.append(el("h2", { class: "card-title" }, titleHTML));
+  card.append(el("p", { style: { margin: "0 0 12px" } }, "This clears the saved code, quiz answers, and checklist ticks in <strong>every</strong> lesson. To reset just one lesson, use <strong>Reset code</strong> in that lesson's editor instead."));
+  const open = el("button", { type: "button", class: "btn", id: "reset-all" }, "Reset all progress…");
+  const row = el("div", { class: "confirm-row", hidden: true });
+  row.append(el("span", {}, "Are you sure? This can't be undone."));
+  const yes = el("button", { type: "button", class: "btn btn-danger", id: "reset-all-confirm", onclick: resetAll }, "Yes, reset everything");
+  const no = el("button", { type: "button", class: "btn", onclick: () => { row.hidden = true; open.hidden = false; open.focus(); } }, "Cancel");
+  row.append(yes, no);
+  open.addEventListener("click", () => { open.hidden = true; row.hidden = false; no.focus(); });
+  card.append(open, row, el("p", { id: "reset-all-status", class: "status", role: "status", style: { margin: "8px 0 0" } }));
+  return card;
+}
+
+/* ---------- Start ---------- */
+(function init() {
+  const m = location.hash.match(/^#lesson-(\d+)$/);
+  if (m) state.current = +m[1];
+  else if (location.hash === "#start") state.current = 0;
+  if (!(state.current >= 0 && state.current < pageCount)) state.current = 0;
+  renderProgress();
+  go(state.current, false);
+})();
+</script>
+</body>
+</html>
